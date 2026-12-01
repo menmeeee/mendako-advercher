@@ -330,22 +330,27 @@ function oaGo(t){au();tick('接続しています…');$('lm').textContent='接�
   T=setTimeout(()=>{ws.removeEventListener('message',f);const s='応答がありません。サーバー(server.py)を最新版に入れ替えて再起動してあるか確認してください';tick(s);$('lm').textContent=s},6000);
   send({t,origin:location.origin,intent:regMode?'reg':'login',type:+$('lt').value,icon:$('lc').value})})}
 $('bdc').onclick=()=>oaGo('dstart');$('bgg').onclick=()=>oaGo('gstart');
-setInterval(()=>{if(scr=='login'){$('bdc').textContent=regMode?'Discordで登録':'Discordでログイン';$('bgg').textContent=regMode?'Googleで登録':'Googleでログイン'}},300);
-let DI={invite:'',ok:0,linked:'',gok:0,glinked:''},FR={f:[],inn:[],out:[]},invBack='menu';
+setInterval(()=>{if(scr=='login'){$('bdc').textContent=regMode?'Discordで登録':'Discordでログイン';$('bgg').textContent=regMode?'Googleで登録':'Googleでログイン';if($('bfg'))$('bfg').textContent=regMode?'FGIDで登録':'FGIDでログイン'}},300);
+let DI={invite:'',ok:0,linked:'',gok:0,glinked:'',fg:'',fgok:0},FR={f:[],inn:[],out:[]},invBack='menu';
 const copyT=t=>{try{navigator.clipboard.writeText(t).then(()=>tick('コピーしました'),()=>0)}catch(e){const x=mk('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');tick('コピーしました')}catch(_){}x.remove()}};
 const scrMk=(id,h)=>{const e=mk('div','',h);e.id=id;e.className='ui ov';document.body.append(e);return e};
 /* 招待画面 */
 const inv=scrMk('inv','<h2>📨 招待・連携</h2><div style="font-size:22px;font-weight:900">🐙 一緒にやりませんか?</div><div id="invs" style="font-size:14px;color:#9fd"></div><div id="invb" class="row" style="flex-direction:column;align-items:center"></div><div id="invl" style="display:none;background:#fff1;border-radius:12px;padding:10px 14px;max-width:92vw;word-break:break-all"></div>');
 function invDraw(){const b=$('invb');b.innerHTML='';
- $('invs').innerHTML='Discord: '+(DI.linked?'✅ 連携済み('+esc(DI.linked)+')':'未連携')+'<br>Google: '+(DI.glinked?'✅ 連携済み('+esc(DI.glinked)+')':'未連携');
+ $('invs').innerHTML='Discord: '+(DI.linked?'✅ 連携済み('+esc(DI.linked)+')':'未連携')+'<br>Google: '+(DI.glinked?'✅ 連携済み('+esc(DI.glinked)+')':'未連携')+'<br>FGID: '+(DI.fg?'✅ 連携済み('+esc(DI.fg)+')':'未連携');
  if(DI.invite)b.append(bt_('💬 Discord公式サーバーに参加',()=>window.open(DI.invite,'_blank','noopener')));else b.append(mk('div','font-size:13px;color:#fb9','Discord公式サーバーはまだ設定されていません'));
  b.append(bt_((DI.linked?'🔗 Discordで連携し直す':'🔗 Discordで連携')+(DI.ok?'':'(未設定)'),()=>oaGo('dstart'),'s'),
-  bt_((DI.glinked?'🔗 Googleで連携し直す':'🔗 Googleで連携')+(DI.gok?'':'(未設定)'),()=>oaGo('gstart'),'s'));
+  bt_((DI.glinked?'🔗 Googleで連携し直す':'🔗 Googleで連携')+(DI.gok?'':'(未設定)'),()=>oaGo('gstart'),'s'),
+  bt_((DI.fg?'🔗 FGIDで連携し直す':'🔗 FGIDで連携(いまのアカウントと)')+(DI.fgok?'':'(停止中)'),fgLink,'s'));
+ if(DI.fg)b.append(bt_('FGIDとの連携を解除',()=>{if(confirm('FGIDとの連携を解除しますか?(ID/パスワードでのログインはそのまま使えます)'))send({t:'fgunlink'})},'g'));
  b.append(bt_(room&&room.state=='lobby'?'🎮 この部屋の招待リンクを出す':'🎮 みんなでスタートの部屋を作る',()=>{if(room&&room.state=='lobby')invLink();else send({t:'create'})},'s'));
  if(room&&room.state=='lobby')b.append(bt_('📣 Discordに「一緒にやろう」を投稿',()=>send({t:'dpost'}),'s'));
  b.append(bt_('📟 Cardputerのコード',()=>send({t:'cpcode'}),'s'),bt_('👥 フレンド',()=>frOpen(),'s'),bt_('戻る',()=>show(invBack),'g'));
  if(room&&room.state=='lobby')invLink();else $('invl').style.display='none'}
 function invLink(){const l=location.origin+'/?join='+room.code,e=$('invl');e.style.display='block';e.innerHTML='ルームコード <b style="font-size:24px">'+room.code+'</b><br><small>'+esc(l)+'</small><br>';e.append(bt_('リンクをコピー',()=>copyT('一緒にやりませんか? メンダコアドベンチャー ルーム '+room.code+' '+l)))}
+function fgLink(){if(!window.FGLOGIN){tick('FGIDログインはこのページでは使えません');return}
+ try{localStorage.removeItem('fglogin_token')}catch(e){}
+ let want=1;FGLOGIN.init({clientId:'mendako',onLogin:()=>{if(!want)return;want=0;const t=FGLOGIN.getToken();FGLOGIN.logout();send({t:'fglink',tok:t})}});FGLOGIN.login()}
 function invOpen(){invBack=scr=='inv'?invBack:scr;send({t:'dinfo'});invDraw();show('inv')}
 /* フレンド画面 */
 const frs=scrMk('frs','<h2>👥 フレンド</h2><div class="row"><input id="fai" placeholder="フレンドのID" maxlength="16" style="width:min(220px,60vw)"></div><div id="fin" style="width:min(560px,94vw)"></div><div id="fll" style="display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto;width:min(560px,94vw);text-align:left"></div>');
@@ -374,7 +379,7 @@ let pLast=-1;setInterval(()=>{if(!me)return;const v=vis=='game'&&G&&!G.done?1:0;
 /* メニューにボタン */
 {const r2=mk('div');r2.className='row';r2.append(bt_('📨 招待・連携',invOpen,'s'),bt_('👥 フレンド',frOpen,'s'));$('menu').append(r2);
  const lb_=bt_('📨 招待',invOpen,'s');$('lobby').append(lb_)}
-Object.assign(XM,{durl:m=>{location.href=m.url},dinfo:m=>{DI=m;if(scr=='inv')invDraw()},
+Object.assign(XM,{fgres:m=>{tick(m.m);send({t:'dinfo'})},durl:m=>{location.href=m.url},dinfo:m=>{DI=m;if(scr=='inv')invDraw()},
  dres:m=>{const P=m.p=='gg'?'Google':'Discord',t={new:'✨ '+P+'で新規登録しました!(ID: '+m.id+')',exists:'このアカウントはすでに登録済みなので、ログインしました(ID: '+m.id+')',link:'🔗 '+P+'と連携しました',login:'✅ '+P+'でログインしました(ID: '+m.id+')'}[m.r]||'ログインしました';
   const b=mk('div','position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#10243a;border:3px solid '+(m.r=='new'?'#fd3':'#5c8')+';border-radius:16px;padding:12px 18px;font-size:16px;font-weight:900;max-width:92vw;text-align:center',esc(t));document.body.append(b);setTimeout(()=>b.remove(),6000)},
  wadmin:m=>{const u=location.origin+m.url;if(!window.open(u,'_blank')){const b=mk('div','position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#10243a;border:3px solid #fd3;border-radius:16px;padding:12px 18px;font-weight:900;text-align:center','🛠 WEB管理画面<br>');const a=mk('a','color:#9fe3ff;font-size:18px','開く');a.href=u;a.target='_blank';b.append(a,bt_('とじる',()=>b.remove(),'g'));document.body.append(b);setTimeout(()=>b.remove(),60000)}},
