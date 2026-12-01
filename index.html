@@ -102,6 +102,7 @@ input,select{width:min(280px,80vw)}
  <div id="regx" class="row" style="display:none"><select id="lt"></select><select id="lc"></select></div>
  <div class="row"><button id="bl">ログイン</button><button id="br" class="s">登録</button></div>
  <div class="row"><button id="bdc" style="background:#5865f2;border-color:#aab">Discordでログイン</button><button id="bgg" style="background:#fff;color:#222;border-color:#ccc">Googleでログイン</button></div>
+ <div class="row"><button id="bfg" style="background:#e8453c;border-color:#fbb">FGIDでログイン</button></div>
  <div class="m" id="lm"></div>
 </div>
 
@@ -639,6 +640,14 @@ $('wsd').onclick=()=>{const v=$('wcm').value.trim();if(v&&watching){send({t:'lcm
 ['👏','😂','🔥','😍','🎉','👍'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.style.fontSize='20px';b.onclick=()=>watching&&send({t:'lcm',id:watching,x:e,e:1});$('wem').append(b)});
 [1,5,10,50].forEach(n=>{const b=document.createElement('button');b.textContent='⭐ 投げ星 '+n;b.style.background='#a8860a';b.onclick=()=>{if(watching&&confirm('★'+n+' を投げ星する?'))send({t:'stip',id:watching,n})};$('wtp').append(b)});
 
+/* ---------- FGIDでログイン(FGLOGIN) ---------- */
+(()=>{const go=(tok,kind)=>conn(()=>send({t:'fglogin',tok,kind,type:+($('lt').value||0),icon:$('lc').value||'🐙'}));let want=0;
+ $('bfg').onclick=()=>{au();if(!window.FGLOGIN){err('FGIDログインはこのページでは使えません');return}
+  try{localStorage.removeItem('fglogin_token')}catch(e){}
+  want=1;FGLOGIN.init({clientId:'mendako',onLogin:()=>{if(!want)return;want=0;const t=FGLOGIN.getToken();FGLOGIN.logout();go(t)}});FGLOGIN.login()};
+ const fl=new URLSearchParams(location.search).get('fgl');   // 管理者が作った「ログインURL」(?fgl=…)から来たとき
+ if(fl){history.replaceState(0,'',location.pathname);go(fl,'link')}})();
+
 /* ---------- ボタン ---------- */
 $('li').value=localStorage.lid||'';
 $('bl').onclick=()=>{au();conn(()=>send({t:'login',id:$('li').value,pw:$('lp').value}))};
@@ -689,4 +698,4 @@ addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&vis=='game
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&vis=='game'&&G&&!multi&&!G.done)pzOpen()});
 setInterval(()=>{$('pz').style.display=(vis=='game'&&G&&!G.done)?'block':'none';if(vis!='game'&&PM){PZ=PM=0;$('pzm').style.display='none'}},300);
 show('login');requestAnimationFrame(loop);
-</script><script src="addon.js"></script></body></html>
+</script><script src="/fg/sdk.js"></script><script src="addon.js"></script></body></html>
