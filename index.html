@@ -698,4 +698,4 @@ addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&vis=='game
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&vis=='game'&&G&&!multi&&!G.done)pzOpen()});
 setInterval(()=>{$('pz').style.display=(vis=='game'&&G&&!G.done)?'block':'none';if(vis!='game'&&PM){PZ=PM=0;$('pzm').style.display='none'}},300);
 show('login');requestAnimationFrame(loop);
-</script><script src="/fg/sdk.js"></script><script src="addon.js"></script></body></html>
+</script><script src="/fg/sdk.js"></script><script src="addon.js"></script><script src="town_plus.js"></script></body></html>
